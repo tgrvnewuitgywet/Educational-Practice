@@ -1,0 +1,127 @@
+<Window x:Class="WpfApp1.OrderEditWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Заказ"
+        Height="820" Width="1020"
+        WindowStartupLocation="CenterOwner"
+        Icon="Resources/icon.png"
+        Background="White">
+
+    <Grid Margin="24,18,24,18">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <TextBlock x:Name="HeaderText" Text="Заказ" Style="{StaticResource SectionTitle}" />
+
+        <Grid Grid.Row="1" Margin="0,14,0,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="16" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="16" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <StackPanel Grid.Row="0" Grid.Column="0">
+                <TextBlock Text="Клиент " Style="{StaticResource FieldLabel}" />
+                <ComboBox x:Name="ClientBox" DisplayMemberPath="Title" SelectedValuePath="Id" />
+            </StackPanel>
+
+            <StackPanel Grid.Row="0" Grid.Column="2">
+                <TextBlock Text="Статус заказа" Style="{StaticResource FieldLabel}" />
+                <ComboBox x:Name="StatusBox" DisplayMemberPath="Name" SelectedValuePath="Id" />
+            </StackPanel>
+
+            <StackPanel Grid.Row="0" Grid.Column="4">
+                <TextBlock Text="Дата заказа" Style="{StaticResource FieldLabel}" />
+                <DatePicker x:Name="OrderDatePicker" />
+            </StackPanel>
+
+            <StackPanel Grid.Row="1" Grid.Column="0">
+                <TextBlock Text="Дата доставки" Style="{StaticResource FieldLabel}" />
+                <DatePicker x:Name="DeliveryDatePicker" />
+            </StackPanel>
+
+            <StackPanel Grid.Row="1" Grid.Column="2" Grid.ColumnSpan="3">
+                <TextBlock Text="Пункт выдачи" Style="{StaticResource FieldLabel}" />
+                <ComboBox x:Name="PickupBox" DisplayMemberPath="Title" SelectedValuePath="Id" />
+            </StackPanel>
+        </Grid>
+
+        <Border Grid.Row="2" Style="{StaticResource CardBorder}" Margin="0,16,0,0" Padding="16">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+
+                <DockPanel>
+                    <Button DockPanel.Dock="Right" Content="Добавить позицию"
+                            Style="{StaticResource SecondaryButton}" Padding="12,6"
+                            Click="AddItem_Click" />
+                    <ComboBox x:Name="ProductPicker" DockPanel.Dock="Right" Width="280" Margin="8,0,8,0"
+                              DisplayMemberPath="Name" SelectedValuePath="Article" />
+                    <TextBlock DockPanel.Dock="Right" Text="Товар:" FontSize="14" VerticalAlignment="Center" Margin="0,0,6,0" />
+                    <TextBlock Text="Состав заказа" FontSize="17" FontWeight="Bold"
+                               Foreground="{StaticResource AccentBrush}" VerticalAlignment="Center" />
+                </DockPanel>
+
+                <DataGrid x:Name="ItemsGrid" Grid.Row="1" Margin="0,12,0,0" MinHeight="220"
+                          AutoGenerateColumns="False" CanUserAddRows="False" SelectionMode="Single" IsReadOnly="False">
+                    <DataGrid.Columns>
+                        <DataGridComboBoxColumn x:Name="ProductColumn" Header="Товар" Width="*" IsReadOnly="True"
+                                                DisplayMemberPath="Name" SelectedValuePath="Article"
+                                                SelectedValueBinding="{Binding Article, UpdateSourceTrigger=PropertyChanged}" />
+                        <DataGridTemplateColumn Header="Кол-во" Width="90">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <TextBox Text="{Binding Quantity, UpdateSourceTrigger=PropertyChanged}"
+                                             BorderThickness="0" Background="Transparent" TextAlignment="Center"
+                                             VerticalContentAlignment="Center" TextChanged="Quantity_TextChanged" />
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                        <DataGridTextColumn Header="Цена" Width="110" IsReadOnly="True"
+                                            Binding="{Binding Price, StringFormat={}{0:N2} ₽}" />
+                        <DataGridTextColumn Header="Сумма" Width="120" IsReadOnly="True"
+                                            Binding="{Binding Amount, StringFormat={}{0:N2} ₽}" />
+                    </DataGrid.Columns>
+                </DataGrid>
+
+                <DockPanel Grid.Row="2" Margin="0,8,0,0">
+                    <Button DockPanel.Dock="Right" Content="Удалить позицию"
+                            Style="{StaticResource DangerButton}" Padding="12,6"
+                            Click="RemoveItem_Click" />
+                    <TextBlock x:Name="TotalText" FontSize="18" FontWeight="Bold"
+                               Foreground="{StaticResource AccentBrush}" Text="Итого: 0,00 ₽"
+                               VerticalAlignment="Center" />
+                </DockPanel>
+            </Grid>
+        </Border>
+
+        <Grid Grid.Row="3" Margin="0,14,0,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <TextBlock x:Name="ErrorText" Foreground="#C0504D" FontSize="13"
+                       TextWrapping="Wrap" VerticalAlignment="Center" />
+            <StackPanel Grid.Column="1" Orientation="Horizontal">
+                <Button Content="Сохранить" Style="{StaticResource PrimaryButton}"
+                        IsDefault="True" MinWidth="130" Margin="0,0,10,0" Click="Save_Click" />
+                <Button Content="Отмена" Style="{StaticResource SecondaryButton}"
+                        IsCancel="True" MinWidth="110" />
+            </StackPanel>
+        </Grid>
+    </Grid>
+</Window>
